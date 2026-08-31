@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud Resume Builder - Live Editor & Backend Sync</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            500: '#0284c7',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col font-sans antialiased theme-navy">
+
+    <!-- Top Navigation Toolbar -->
+    <header class="no-print bg-slate-800 border-b border-slate-700 px-4 py-3 sticky top-0 z-50 shadow-md">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+            
+            <!-- Brand Logo & Title -->
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-cyan-400 flex items-center justify-center text-white font-bold text-xl shadow-lg">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-white tracking-wide leading-tight">ResumeCraft <span class="text-xs bg-blue-500/20 text-blue-400 font-semibold px-2 py-0.5 rounded-full border border-blue-500/30 ml-1">Cloud + Backend</span></h1>
+                    <p class="text-xs text-slate-400">Connected REST API persistence engine</p>
+                </div>
+            </div>
+
+            <!-- Toolbar Controls -->
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Theme Switcher -->
+                <div class="flex items-center space-x-2 bg-slate-900/80 px-3 py-1.5 rounded-lg border border-slate-700">
+                    <i class="fa-solid fa-palette text-slate-400 text-xs"></i>
+                    <label for="themeSelect" class="text-xs text-slate-300 font-medium">Theme:</label>
+                    <select id="themeSelect" class="bg-transparent text-xs text-white focus:outline-none cursor-pointer font-medium">
+                        <option value="theme-navy" class="bg-slate-800">Modern Navy</option>
+                        <option value="theme-slate" class="bg-slate-800">Slate Minimal</option>
+                        <option value="theme-emerald" class="bg-slate-800">Emerald Tech</option>
+                        <option value="theme-executive" class="bg-slate-800">Executive Black</option>
+                    </select>
+                </div>
+
+                <!-- Load Sample Data -->
+                <button id="loadSampleBtn" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs px-3 py-2 rounded-lg font-medium transition flex items-center gap-1.5 border border-slate-600" title="Fill with sample profile">
+                    <i class="fa-solid fa-wand-magic-sparkles text-blue-400"></i> Sample Data
+                </button>
+
+                <!-- Clear Form -->
+                <button id="clearDataBtn" class="bg-slate-700/50 hover:bg-red-500/20 hover:text-red-400 text-slate-300 text-xs px-3 py-2 rounded-lg font-medium transition flex items-center gap-1.5 border border-slate-700" title="Reset resume content">
+                    <i class="fa-solid fa-rotate-left"></i> Reset
+                </button>
+
+                <!-- Export JSON -->
+                <button id="exportJsonBtn" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs px-3 py-2 rounded-lg font-medium transition flex items-center gap-1.5 border border-slate-600" title="Export state as JSON file">
+                    <i class="fa-solid fa-download"></i> Export JSON
+                </button>
+
+                <!-- Import JSON -->
+                <button id="importJsonTrigger" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs px-3 py-2 rounded-lg font-medium transition flex items-center gap-1.5 border border-slate-600" title="Import JSON resume draft">
+                    <i class="fa-solid fa-upload"></i> Import JSON
+                </button>
+                <input type="file" id="importJsonInput" accept=".json" class="hidden">
+
+                <!-- Download PDF / Print -->
+                <button id="downloadPdfBtn" class="bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-lg transition flex items-center gap-2 border border-blue-400/30">
+                    <i class="fa-solid fa-file-pdf"></i> Download PDF
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container - Split View -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Left Side: Form Editor (lg:col-span-5) -->
+        <section class="no-print lg:col-span-5 space-y-4 max-h-[calc(100vh-100px)] lg:overflow-y-auto pr-1 custom-scrollbar">
+            
+            <!-- Quick Alert / Backend Persistence Status Badge -->
+            <div class="flex items-center justify-between bg-slate-800/80 border border-slate-700 rounded-xl px-4 py-2 text-xs text-slate-400">
+                <span id="backendStatusBadge" class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+                    <span>Connecting to Backend API...</span>
+                </span>
+                <span id="charCount" class="text-slate-500">Live Sync Ready</span>
+            </div>
+
+            <!-- Accordion Section 1: Personal Details -->
+            <div class="bg-slate-800 border border-slate-700 rounded-xl overflow-hidden shadow-sm">
+                <button class="accordion-toggle w-full px-5 py-3 text-left font-semibold text-sm text-slate-200 flex justify-between items-center bg-slate-800 hover:bg-slate-750 transition" data-target="personalDetailsForm">
+                    <span class="flex items-center gap-2">
+                        <i class="fa-solid fa-user text-blue-400"></i> Personal Information
+                    </span>
+                    <i class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform transform"></i>
+                </button>
+                <div id="personalDetailsForm" class="p-5 border-t border-slate-700/60 space-y-3 bg-slate-800/40">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Full Name</label>
+                            <input type="text" id="inputFullName" placeholder="e.g. Alex Morgan" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:border-blue-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Professional Title</label>
+                            <input type="text" id="inputTitle" placeholder="e.g. Senior Software Engineer" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:border-blue-500 focus:outline-none">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Email</label>
+                            <input type="email" id="inputEmail" placeholder="alex.m@example.com" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:border-blue-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Phone Number</label>
+                            <input type="text" id="inputPhone" placeholder="+1 (555) 019-2834" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:border-blue-500 focus:outline-none">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Location</label>
+                            <input type="text" id="inputLocation" placeholder="San Francisco, CA" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:border-blue-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">LinkedIn</label>
+                            <input type="text" id="inputLinkedin" placeholder="linkedin.com/in/alexmorgan" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:border-blue-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">GitHub / Portfolio</label>
+                            <input type="text" id="inputGithub" placeholder="github.com/alexmorgan" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:border-blue-500 focus:outline-none">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Accordion Section 2: Professional Summary -->
+            <div class="bg-slate-800 border border-slate-700 rounded-xl overflow-hidden shadow-sm">
+                <button class="accordion-toggle w-full px-5 py-3 text-left font-semibold text-sm text-slate-200 flex justify-between items-center bg-slate-800 hover:bg-slate-750 transition" data-target="summaryForm">
+                    <span class="flex items-center gap-2">
+                        <i class="fa-solid fa-align-left text-blue-400"></i> Professional Summary
+                    </span>
+                    <i class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform transform"></i>
+                </button>
+                <div id="summaryForm" class="p-5 border-t border-slate-700/60 bg-slate-800/40">
+                    <textarea id="inputSummary" rows="4" placeholder="Write a brief overview of your key qualifications, achievements, and career objectives..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-xs text-white focus:border-blue-500 focus:outline-none resize-y"></textarea>
+                </div>
+            </div>
+
+            <!-- Accordion Section 3: Work Experience -->
+            <div class="bg-slate-800 border border-slate-700 rounded-xl overflow-hidden shadow-sm">
+                <div class="px-5 py-3 bg-slate-800 flex justify-between items-center border-b border-slate-700/60">
+                    <span class="font-semibold text-sm text-slate-200 flex items-center gap-2">
+                        <i class="fa-solid fa-briefcase text-blue-400"></i> Work Experience
+                    </span>
+                    <button id="addExperienceBtn" class="bg-blue-600/30 hover:bg-blue-600 text-blue-300 hover:text-white text-xs px-2.5 py-1 rounded-md font-medium transition flex items-center gap-1">
+                        <i class="fa-solid fa-plus text-xs"></i> Add Entry
+                    </button>
+                </div>
+                <div id="experienceList" class="p-4 space-y-4 bg-slate-800/40">
+                    <!-- Dynamic Experience Form Items Container -->
+                </div>
+            </div>
+
+            <!-- Accordion Section 4: Education -->
+            <div class="bg-slate-800 border border-slate-700 rounded-xl overflow-hidden shadow-sm">
+                <div class="px-5 py-3 bg-slate-800 flex justify-between items-center border-b border-slate-700/60">
+                    <span class="font-semibold text-sm text-slate-200 flex items-center gap-2">
+                        <i class="fa-solid fa-graduation-cap text-blue-400"></i> Education
+                    </span>
+                    <button id="addEducationBtn" class="bg-blue-600/30 hover:bg-blue-600 text-blue-300 hover:text-white text-xs px-2.5 py-1 rounded-md font-medium transition flex items-center gap-1">
+                        <i class="fa-solid fa-plus text-xs"></i> Add Entry
+                    </button>
+                </div>
+                <div id="educationList" class="p-4 space-y-4 bg-slate-800/40">
+                    <!-- Dynamic Education Form Items Container -->
+                </div>
+            </div>
+
+            <!-- Accordion Section 5: Projects -->
+            <div class="bg-slate-800 border border-slate-700 rounded-xl overflow-hidden shadow-sm">
+                <div class="px-5 py-3 bg-slate-800 flex justify-between items-center border-b border-slate-700/60">
+                    <span class="font-semibold text-sm text-slate-200 flex items-center gap-2">
+                        <i class="fa-solid fa-code text-blue-400"></i> Projects
+                    </span>
+                    <button id="addProjectBtn" class="bg-blue-600/30 hover:bg-blue-600 text-blue-300 hover:text-white text-xs px-2.5 py-1 rounded-md font-medium transition flex items-center gap-1">
+                        <i class="fa-solid fa-plus text-xs"></i> Add Project
+                    </button>
+                </div>
+                <div id="projectsList" class="p-4 space-y-4 bg-slate-800/40">
+                    <!-- Dynamic Projects Form Items Container -->
+                </div>
+            </div>
+
+            <!-- Accordion Section 6: Skills -->
+            <div class="bg-slate-800 border border-slate-700 rounded-xl overflow-hidden shadow-sm">
+                <div class="px-5 py-3 bg-slate-800 flex justify-between items-center border-b border-slate-700/60">
+                    <span class="font-semibold text-sm text-slate-200 flex items-center gap-2">
+                        <i class="fa-solid fa-gears text-blue-400"></i> Skills & Expertise
+                    </span>
+                    <button id="addSkillGroupBtn" class="bg-blue-600/30 hover:bg-blue-600 text-blue-300 hover:text-white text-xs px-2.5 py-1 rounded-md font-medium transition flex items-center gap-1">
+                        <i class="fa-solid fa-plus text-xs"></i> Add Category
+                    </button>
+                </div>
+                <div id="skillsList" class="p-4 space-y-4 bg-slate-800/40">
+                    <!-- Dynamic Skills Form Items Container -->
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Right Side: Live Resume Preview (lg:col-span-7) -->
+        <section class="lg:col-span-7 max-h-[calc(100vh-100px)] lg:overflow-y-auto custom-scrollbar flex justify-center py-2">
+            
+            <!-- A4 Document Wrapper -->
+            <div id="resumePreview" class="resume-document bg-white text-gray-900 w-full max-w-[210mm] min-h-[297mm] p-10 shadow-2xl rounded-sm transition-all duration-300 text-sm leading-relaxed relative flex flex-col justify-between">
+                
+                <!-- Main Resume Header -->
+                <div>
+                    <header class="border-b-2 border-theme-primary pb-4 mb-6">
+                        <h1 id="previewFullName" class="text-3xl font-extrabold tracking-tight text-theme-primary mb-1">Alex Morgan</h1>
+                        <p id="previewTitle" class="text-base font-semibold text-theme-accent mb-3">Senior Full Stack Software Engineer</p>
+                        
+                        <!-- Contact Info Bar -->
+                        <div class="flex flex-wrap gap-y-1.5 gap-x-4 text-xs text-gray-600 font-medium">
+                            <span id="previewEmailWrap" class="flex items-center gap-1.5">
+                                <i class="fa-solid fa-envelope text-theme-accent"></i>
+                                <span id="previewEmail">alex.morgan@example.com</span>
+                            </span>
+                            <span id="previewPhoneWrap" class="flex items-center gap-1.5">
+                                <i class="fa-solid fa-phone text-theme-accent"></i>
+                                <span id="previewPhone">+1 (555) 019-2834</span>
+                            </span>
+                            <span id="previewLocationWrap" class="flex items-center gap-1.5">
+                                <i class="fa-solid fa-location-dot text-theme-accent"></i>
+                                <span id="previewLocation">San Francisco, CA</span>
+                            </span>
+                            <span id="previewLinkedinWrap" class="flex items-center gap-1.5">
+                                <i class="fa-brands fa-linkedin text-theme-accent"></i>
+                                <span id="previewLinkedin">linkedin.com/in/alexmorgan</span>
+                            </span>
+                            <span id="previewGithubWrap" class="flex items-center gap-1.5">
+                                <i class="fa-brands fa-github text-theme-accent"></i>
+                                <span id="previewGithub">github.com/alexmorgan</span>
+                            </span>
+                        </div>
+                    </header>
+
+                    <!-- Professional Summary Section -->
+                    <section id="previewSummarySection" class="mb-6">
+                        <h2 class="section-heading text-xs font-bold uppercase tracking-wider text-theme-primary mb-2 flex items-center gap-2 border-b border-gray-200 pb-1">
+                            <i class="fa-solid fa-user text-theme-accent text-xs"></i> Executive Summary
+                        </h2>
+                        <p id="previewSummary" class="text-gray-700 text-xs leading-relaxed">
+                            Accomplished software engineer with 6+ years of experience building resilient cloud-native web applications. Specialized in TypeScript, React, Node.js, and automated CI/CD pipelines. Proven track record of scaling high-throughput APIs and leading engineering teams to deliver user-centric software.
+                        </p>
+                    </section>
+
+                    <!-- Work Experience Section -->
+                    <section id="previewExperienceSection" class="mb-6">
+                        <h2 class="section-heading text-xs font-bold uppercase tracking-wider text-theme-primary mb-3 flex items-center gap-2 border-b border-gray-200 pb-1">
+                            <i class="fa-solid fa-briefcase text-theme-accent text-xs"></i> Work Experience
+                        </h2>
+                        <div id="previewExperienceList" class="space-y-4">
+                            <!-- Rendered dynamically -->
+                        </div>
+                    </section>
+
+                    <!-- Projects Section -->
+                    <section id="previewProjectsSection" class="mb-6">
+                        <h2 class="section-heading text-xs font-bold uppercase tracking-wider text-theme-primary mb-3 flex items-center gap-2 border-b border-gray-200 pb-1">
+                            <i class="fa-solid fa-code text-theme-accent text-xs"></i> Key Projects
+                        </h2>
+                        <div id="previewProjectsList" class="space-y-3">
+                            <!-- Rendered dynamically -->
+                        </div>
+                    </section>
+
+                    <!-- Education Section -->
+                    <section id="previewEducationSection" class="mb-6">
+                        <h2 class="section-heading text-xs font-bold uppercase tracking-wider text-theme-primary mb-3 flex items-center gap-2 border-b border-gray-200 pb-1">
+                            <i class="fa-solid fa-graduation-cap text-theme-accent text-xs"></i> Education
+                        </h2>
+                        <div id="previewEducationList" class="space-y-3">
+                            <!-- Rendered dynamically -->
+                        </div>
+                    </section>
+
+                    <!-- Skills & Expertise Section -->
+                    <section id="previewSkillsSection" class="mb-6">
+                        <h2 class="section-heading text-xs font-bold uppercase tracking-wider text-theme-primary mb-3 flex items-center gap-2 border-b border-gray-200 pb-1">
+                            <i class="fa-solid fa-gears text-theme-accent text-xs"></i> Technical Skills
+                        </h2>
+                        <div id="previewSkillsList" class="space-y-2">
+                            <!-- Rendered dynamically -->
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Subtle Document Footer -->
+                <div class="print:hidden text-[10px] text-gray-400 text-center border-t border-gray-100 pt-3">
+                    Generated with Cloud Resume Builder &bull; Format: Standard A4
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Notification Toast Modal -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-800 text-white text-xs px-4 py-3 rounded-lg shadow-xl border border-slate-700 flex items-center gap-2 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-sm"></i>
+        <span id="toastMessage">Action completed successfully</span>
+    </div>
+
+    <!-- App JavaScript -->
+    <script src="app.js" defer></script>
+</body>
+</html>

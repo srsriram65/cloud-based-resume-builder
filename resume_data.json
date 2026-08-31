@@ -1,0 +1,68 @@
+{
+  "theme": "theme-navy",
+  "personal": {
+    "fullName": "Alex Morgan",
+    "title": "Senior Full Stack Software Engineer",
+    "email": "alex.morgan@example.com",
+    "phone": "+1 (555) 019-2834",
+    "location": "San Francisco, CA",
+    "linkedin": "linkedin.com/in/alexmorgan",
+    "github": "github.com/alexmorgan"
+  },
+  "summary": "Accomplished software engineer with 6+ years of experience building resilient cloud-native web applications. Specialized in TypeScript, React, Node.js, and automated CI/CD pipelines. Proven track record of scaling high-throughput APIs and leading engineering teams to deliver user-centric software.",
+  "experience": [
+    {
+      "id": "exp-1",
+      "company": "TechScale Solutions",
+      "position": "Senior Software Engineer",
+      "dates": "2022 - Present",
+      "location": "San Francisco, CA",
+      "description": "Architected microservices processing 15M+ daily API requests with 99.99% uptime.\nLed cross-functional team of 6 engineers to migrate legacy monolith to AWS Lambda & Docker.\nReduced database query latency by 45% through Redis caching strategies."
+    },
+    {
+      "id": "exp-2",
+      "company": "Innovate Labs",
+      "position": "Full Stack Developer",
+      "dates": "2019 - 2022",
+      "location": "Austin, TX",
+      "description": "Developed real-time analytics dashboard using React, Tailwind CSS, and WebSockets.\nIntegrated Stripe payment workflows generating $2.4M in annual recurring revenue.\nAutomated end-to-end testing with Playwright, increasing code coverage to 92%."
+    }
+  ],
+  "education": [
+    {
+      "id": "edu-1",
+      "institution": "University of California, Berkeley",
+      "degree": "B.S. in Computer Science",
+      "dates": "2015 - 2019",
+      "details": "GPA: 3.8 / 4.0 \u2022 Magna Cum Laude \u2022 President of Web Development Club"
+    }
+  ],
+  "projects": [
+    {
+      "id": "proj-1",
+      "title": "CloudTrace Monitoring SDK",
+      "tech": "Go, Prometheus, Grafana, Docker",
+      "link": "github.com/alexmorgan/cloudtrace",
+      "description": "Open-source distributed tracing library for microservices with zero CPU overhead."
+    },
+    {
+      "id": "proj-2",
+      "title": "AI Document Summarizer",
+      "tech": "Python, FastAPI, OpenAI API, React",
+      "link": "github.com/alexmorgan/doc-summarizer",
+      "description": "SaaS application converting lengthy PDF reports into structured executive bullet points."
+    }
+  ],
+  "skills": [
+    {
+      "id": "skill-1",
+      "category": "Languages & Core",
+      "tags": "JavaScript (ES6+), TypeScript, Python, Go, HTML5, CSS3, SQL"
+    },
+    {
+      "id": "skill-2",
+      "category": "Frameworks & Cloud",
+      "tags": "React, Next.js, Node.js, Express, Tailwind CSS, AWS, Docker, Kubernetes, PostgreSQL, Git"
+    }
+  ]
+}

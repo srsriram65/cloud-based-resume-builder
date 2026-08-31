@@ -1,0 +1,157 @@
+/* ==========================================================================
+   Cloud Resume Builder - Custom Theme & Print Styles
+   ========================================================================== */
+
+/* Theme Color Variables */
+.theme-navy {
+    --primary-color: #1e3a8a; /* Tailwind blue-900 */
+    --accent-color: #0284c7;  /* Tailwind sky-600 */
+    --badge-bg: #eff6ff;     /* Tailwind blue-50 */
+    --badge-text: #1e40af;   /* Tailwind blue-800 */
+}
+
+.theme-slate {
+    --primary-color: #334155; /* Tailwind slate-700 */
+    --accent-color: #64748b;  /* Tailwind slate-500 */
+    --badge-bg: #f8fafc;     /* Tailwind slate-50 */
+    --badge-text: #334155;   /* Tailwind slate-700 */
+}
+
+.theme-emerald {
+    --primary-color: #065f46; /* Tailwind emerald-800 */
+    --accent-color: #059669;  /* Tailwind emerald-600 */
+    --badge-bg: #ecfdf5;     /* Tailwind emerald-50 */
+    --badge-text: #065f46;   /* Tailwind emerald-800 */
+}
+
+.theme-executive {
+    --primary-color: #111827; /* Tailwind gray-900 */
+    --accent-color: #4b5563;  /* Tailwind gray-600 */
+    --badge-bg: #f3f4f6;     /* Tailwind gray-100 */
+    --badge-text: #111827;   /* Tailwind gray-900 */
+}
+
+/* Utility Classes referencing CSS Variables */
+.text-theme-primary {
+    color: var(--primary-color) !important;
+}
+
+.border-theme-primary {
+    border-color: var(--primary-color) !important;
+}
+
+.bg-theme-primary {
+    background-color: var(--primary-color) !important;
+}
+
+.text-theme-accent {
+    color: var(--accent-color) !important;
+}
+
+.bg-theme-accent {
+    background-color: var(--accent-color) !important;
+}
+
+.bg-theme-badge {
+    background-color: var(--badge-bg) !important;
+    color: var(--badge-text) !important;
+}
+
+/* Custom Scrollbar for Form Editor */
+.custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: rgba(15, 23, 42, 0.6);
+    border-radius: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(51, 65, 85, 0.8);
+    border-radius: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgba(71, 85, 105, 1);
+}
+
+/* Accordion Smooth Toggle */
+.accordion-toggle.active i.fa-chevron-down {
+    transform: rotate(180deg);
+}
+
+/* Base Resume Preview Document Styles */
+.resume-document {
+    box-sizing: border-box;
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* ==========================================================================
+   Print Engine Styles (@media print)
+   ========================================================================== */
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 10mm 12mm 10mm 12mm;
+    }
+
+    body {
+        background: white !important;
+        color: black !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        min-height: auto !important;
+    }
+
+    /* Hide non-printable elements */
+    .no-print,
+    header.no-print,
+    section.no-print,
+    #toast {
+        display: none !important;
+    }
+
+    /* Expand main layout to take 100% full width */
+    main {
+        display: block !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    section {
+        max-height: none !important;
+        overflow: visible !important;
+    }
+
+    /* Reset Preview Card to standard paper formatting */
+    #resumePreview {
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-h: auto !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: transparent !important;
+    }
+
+    /* Prevent page break inside dynamic item cards */
+    #previewExperienceList > div,
+    #previewProjectsList > div,
+    #previewEducationList > div,
+    .section-heading {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    /* High contrast text for print */
+    h1, h2, h3, p, span, div {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+}
